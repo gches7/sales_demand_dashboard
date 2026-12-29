@@ -301,6 +301,19 @@ def por_dia_semana(diaria: pd.DataFrame, col: str = "faturamento") -> pd.DataFra
     return out
 
 
+def pedidos_regiao_dia(df: pd.DataFrame, inicio, fim, regioes) -> pd.DataFrame:
+    """Média de pedidos por dia: região (linhas, maior volume no topo) x dia da semana (colunas).
+
+    Divide pelo nº de ocorrências de cada dia no calendário, para que dias sem pedidos contem como zero.
+    """
+    dias = pd.Series(pd.date_range(inicio, fim)).dt.weekday.value_counts().reindex(range(7))
+    tab = (df.assign(dia=df["data_pedido"].dt.weekday)
+           .pivot_table(index="regiao", columns="dia", values="order_id", aggfunc="nunique")
+           .reindex(index=list(regioes), columns=range(7)).fillna(0) / dias)
+    tab.columns = DIAS_SEMANA
+    return tab.loc[tab.sum(axis=1).sort_values(ascending=False).index]
+
+
 def matriz_semana_dia(diaria: pd.DataFrame, col: str = "faturamento") -> pd.DataFrame:
     dow = diaria["periodo"].dt.dayofweek
     d = diaria.assign(semana=diaria["periodo"] - pd.to_timedelta(dow, unit="D"), dia=dow)
@@ -1075,6 +1088,24 @@ def aba_geografica(ctx: Ctx) -> None:
         columns={"regiao": "Região"})
     with st.expander("Ver tabela de números por região"):
         tabela(tabela_reg)
+
+    st.subheader("Pedidos por região e dia da semana")
+    if (ctx.fim - ctx.ini).days + 1 < 14:
+        aviso_dados_insuficientes("Selecione ao menos 14 dias para comparar os dias da semana.")
+    else:
+        modo = st.radio("Valores do mapa de calor", ["Pedidos por dia", "% da média da região"],
+                        horizontal=True, key="g_modo_dia",
+                        help="O percentual compara cada dia com a média da própria região (100% = média).")
+        tab_dia = pedidos_regiao_dia(ctx.df_sel, ctx.ini, ctx.fim, ctx.regioes_sel)
+        if modo == "Pedidos por dia":
+            fig = fig_heatmap(tab_dia, lambda v: numero(v, 1), "Média de pedidos por dia")
+        else:
+            media = tab_dia.mean(axis=1)
+            fig = fig_heatmap(tab_dia.div(media.where(media > 0), axis=0) * 100, lambda v: pct(v, 0),
+                              "Pedidos em relação à média da região", sufixo_barra="%")
+        mostrar(fig, "g_heat_dia")
+        st.caption("Mostra a demanda pela data do pedido, não da entrega. O número de prestadores depende da "
+                   "capacidade de atendimento, que não está nesta base.")
 
     st.subheader("Evolução temporal por região")
     a, b = st.columns([1, 2])

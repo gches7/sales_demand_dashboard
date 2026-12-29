@@ -1,6 +1,6 @@
 # Dashboard de Vendas e Planejamento de Demanda
 
-> Da base de pedidos à decisão: tratamento de dados, dashboard executivo interativo, projeção de demanda com backtest e síntese de uma página para a liderança.
+> Análise de 18 meses e 85 mil pedidos de uma operação de vendas com três canais (App, Site e Marketplace) e presença nas cinco regiões do Brasil. O projeto mostra quando, onde e por qual canal a demanda acontece e projeta os dois meses seguintes, para apoiar decisões de estoque, frota de prestadores e orçamento operacional.
 
 [![Dashboard](https://img.shields.io/badge/Dashboard-abrir-FF4B4B?logo=streamlit&logoColor=white)](https://dash-vendas-n8nsuahpvbzecdfdhgjndr.streamlit.app/)
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
@@ -8,7 +8,7 @@
 ![Plotly](https://img.shields.io/badge/Plotly-3F4F75?logo=plotly&logoColor=white)
 ![LaTeX](https://img.shields.io/badge/LaTeX-008080?logo=latex&logoColor=white)
 
-**[Dashboard interativo](https://dash-vendas-n8nsuahpvbzecdfdhgjndr.streamlit.app/)** · **[One-pager executivo (PDF)](onepager_vendas.pdf)** · **[Notebook da análise](dados_ex.ipynb)**
+**[Dashboard interativo](https://dash-vendas-n8nsuahpvbzecdfdhgjndr.streamlit.app/)** · **[One-pager executivo (PDF)](onepager_vendas.pdf)** · **[Notebook da análise](analise_exploratoria_vendas.ipynb)**
 
 > **Sobre os dados:** projeto desenvolvido a partir de um case técnico. Os dados são **fictícios**, fornecidos para o exercício, e não representam nenhuma empresa real. Os resultados demonstram o método, não fatos de mercado.
 
@@ -16,11 +16,19 @@
 
 ## O problema
 
-A liderança de uma operação de vendas precisa entender o comportamento dos últimos 18 meses para decidir sobre **estoque, alocação de frota e orçamento** dos meses seguintes. O trabalho foi dividido em quatro entregas:
+A alta liderança de uma operação de vendas precisa planejar os próximos meses, mas só dispõe do registro bruto dos pedidos: data, região, categoria, canal, quantidade e valor. Três decisões dependem dessa leitura:
+
+- **Estoque:** quando reforçar ou reduzir a reposição, e em quais categorias?
+- **Frota de prestadores:** como distribuir a capacidade entre regiões e dias da semana?
+- **Orçamento operacional:** que volume de pedidos e faturamento esperar nos próximos 2 meses?
+
+Para respondê-las, o projeto investiga a **sazonalidade** dos pedidos, o **volume por região** e o **desempenho dos canais de venda**. O resultado precisa servir a dois públicos: quem decide, que recebe um dashboard e uma síntese de uma página, e quem audita a análise, que encontra o código e a validação da projeção.
+
+O trabalho foi dividido em quatro entregas:
 
 | Entrega | O que foi feito | Onde está |
 |---|---|---|
-| Tratamento de dados | Validação de tipos, nulos, duplicatas e granularidade, com relatório de qualidade | `dash.py`, `dados_ex.ipynb` |
+| Tratamento de dados | Validação de tipos, nulos, duplicatas e granularidade, com relatório de qualidade | `dash.py`, `analise_exploratoria_vendas.ipynb` |
 | Dashboard executivo | Aplicação em Streamlit com 4 abas e filtros globais | `dash.py` |
 | Projeção de demanda | Estimativa de 2 meses, com backtest de origem móvel | `dash.py` |
 | Síntese executiva | One-pager com insights, automações e recomendações | `onepager_vendas.pdf` |
@@ -35,13 +43,13 @@ A liderança de uma operação de vendas precisa entender o comportamento dos ú
 
 ### O domingo fatura 42% menos que a quarta-feira
 
-![Faturamento médio por dia da semana](One-pager/fig_dia_semana.png)
+![Faturamento médio por dia da semana](onepager/fig_dia_semana.png)
 
 São R$ 17,3 mil contra R$ 29,9 mil por dia, em média. A diferença vem do **número de pedidos** (105 contra 179 por dia), não do ticket médio, e aparece em todas as regiões, categorias e canais. Para a operação, é um sinal útil para dimensionar a frota ao longo da semana.
 
 ### O ano tem vale em fevereiro e pico em novembro e dezembro
 
-![Evolução mensal do faturamento](One-pager/fig_evolucao_mensal.png)
+![Evolução mensal do faturamento](onepager/fig_evolucao_mensal.png)
 
 O faturamento vai de R$ 0,54 mi em fevereiro de 2025 a R$ 1,04 mi em novembro. O primeiro semestre de 2026 ficou **22,6% acima** do mesmo período de 2025.
 
@@ -56,7 +64,7 @@ O faturamento vai de R$ 0,54 mi em fevereiro de 2025 a R$ 1,04 mi em novembro. O
 | Aba | Conteúdo |
 |---|---|
 | **Visão Geral** | Indicadores, evolução diária, semanal ou mensal e destaques do período |
-| **Distribuição Geográfica** | Mapa por macrorregião, ranking e evolução regional |
+| **Distribuição Geográfica** | Mapa por macrorregião, ranking, pedidos por região × dia da semana e evolução regional |
 | **Categorias e Canais** | Participação, cruzamento categoria × canal e ticket médio |
 | **Sazonalidade e Planejamento** | Padrões semanais e mensais, indicadores de demanda, projeção e backtest |
 
@@ -91,23 +99,23 @@ Para o notebook e as figuras do one-pager:
 
 ```bash
 pip install jupyter matplotlib scipy geopandas
-jupyter notebook dados_ex.ipynb
-python One-pager/gerar_figuras.py
+jupyter notebook analise_exploratoria_vendas.ipynb
+python onepager/gerar_figuras.py
 ```
 
-O PDF é gerado a partir de `One-pager/onepager.tex`, em qualquer distribuição LaTeX ou no Overleaf.
+O PDF é gerado a partir de `onepager/onepager.tex`, em qualquer distribuição LaTeX ou no Overleaf.
 
 ## Estrutura
 
 ```
 ├── dash.py                  # Dashboard: limpeza, métricas, projeção, gráficos e interface
-├── dados_ex.ipynb           # Análise exploratória e tendência linear
+├── analise_exploratoria_vendas.ipynb   # Análise exploratória e tendência linear
 ├── onepager_vendas.pdf      # Síntese executiva
 ├── dados_pedidos_fake - dados_pedidos_fake.csv   # Cópia da base lida pelo notebook
 ├── data/
 │   ├── dados_pedidos_fake - dados_pedidos_fake.csv
 │   └── regioes_brasil.geojson
-├── One-pager/
+├── onepager/
 │   ├── onepager.tex
 │   ├── gerar_figuras.py
 │   └── fig_*.png
@@ -141,4 +149,3 @@ O PDF é gerado a partir de `One-pager/onepager.tex`, em qualquer distribuição
 ## Autor
 
 **Gabriel Ché** · [Portfólio](https://gches7.github.io) · [GitHub](https://github.com/gches7) · [LinkedIn](https://www.linkedin.com/in/gabriel-che)
-=======

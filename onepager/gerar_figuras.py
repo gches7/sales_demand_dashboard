@@ -1,6 +1,6 @@
-"""Gera as cinco figuras do one-pager a partir da base de pedidos.
+"""Gera as seis figuras do one-pager a partir da base de pedidos.
 
-Execução (de qualquer pasta):  python One-pager/gerar_figuras.py
+Execução (de qualquer pasta):  python onepager/gerar_figuras.py
 """
 from pathlib import Path
 
@@ -17,7 +17,7 @@ CSV = AQUI.parent / "data" / "dados_pedidos_fake - dados_pedidos_fake.csv"
 AZUL, LARANJA, CLARO = "#1F4E9E", "#EA580C", "#A9BDDF"
 TINTA, CINZA, GRADE = "#1F2937", "#4B5563", "#E5E7EB"
 CM = 1 / 2.54
-GRANDE, PEQUENA = (8.9 * CM, 4.4 * CM), (5.9 * CM, 4.7 * CM)  # tamanho final na página
+PEQUENA = (5.9 * CM, 4.7 * CM)  # tamanho final na página
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans", "font.size": 6, "text.color": TINTA,
@@ -40,7 +40,7 @@ def salvar(fig, nome: str) -> None:
 
 def evolucao_mensal(df):
     s = df.set_index("data_pedido")["valor_total"].resample("MS").sum() / 1e6
-    fig, ax = plt.subplots(figsize=GRANDE, layout="constrained")
+    fig, ax = plt.subplots(figsize=PEQUENA, layout="constrained")
     ax.plot(s.index, s, color=AZUL, lw=1.6, marker="o", ms=3)
     for mes, dy in (("2025-02", -8), ("2025-11", 5), ("2026-02", -8), ("2026-06", 5)):
         d = pd.Timestamp(mes)
@@ -48,7 +48,7 @@ def evolucao_mensal(df):
                     ha="center", fontweight="bold")
     ax.set(title="Faturamento mensal (R$ milhões)", ylim=(0, 1.2))
     ax.set_yticks([0, 0.4, 0.8, 1.2], ["0", "0,4", "0,8", "1,2"])
-    ax.xaxis.set_major_locator(mdates.MonthLocator(interval=3))
+    ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=(2, 8)))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%Y"))
     ax.grid(axis="y")
     salvar(fig, "fig_evolucao_mensal.png")
@@ -58,12 +58,34 @@ def dia_semana(df):
     diario = df.groupby("data_pedido")["valor_total"].sum()
     m = diario.groupby(diario.index.dayofweek).mean() / 1e3
     dias = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
-    fig, ax = plt.subplots(figsize=GRANDE, layout="constrained")
+    fig, ax = plt.subplots(figsize=PEQUENA, layout="constrained")
     ax.bar(dias, m, width=0.62, color=[AZUL] * 5 + [CLARO, LARANJA])
     for i, v in enumerate(m):
         ax.text(i, v + 0.6, br(v), ha="center", fontweight="bold")
-    ax.set(title="Faturamento médio por dia da semana (R$ mil)", ylim=(0, 35), yticks=[])
+    ax.set(title="Faturamento médio por dia (R$ mil)", ylim=(0, 35), yticks=[])
     salvar(fig, "fig_dia_semana.png")
+
+
+def heatmap_regiao_dia(df):
+    dias = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
+    calendario = pd.Series(pd.date_range(df["data_pedido"].min(), df["data_pedido"].max()))
+    t = (df.groupby(["regiao", df["data_pedido"].dt.weekday])["order_id"].nunique().unstack(fill_value=0)
+         / calendario.dt.weekday.value_counts().sort_index())
+    t = t.loc[t.sum(axis=1).sort_values(ascending=False).index]
+    fig, ax = plt.subplots(figsize=PEQUENA, layout="constrained")
+    ax.pcolormesh(t.values, cmap=LinearSegmentedColormap.from_list("azul", ["#EEF3FB", AZUL]),
+                  edgecolor="white", linewidth=1.2)
+    for i in range(t.shape[0]):
+        for j in range(t.shape[1]):
+            v = t.iat[i, j]
+            ax.text(j + 0.5, i + 0.5, br(v, 0), ha="center", va="center", fontsize=5.5,
+                    color="white" if v > t.values.max() * 0.55 else TINTA)
+    ax.set_xticks([j + 0.5 for j in range(7)], dias)
+    ax.set_yticks([i + 0.5 for i in range(t.shape[0])], [r.replace("Centro-", "Centro-\n") for r in t.index])
+    ax.invert_yaxis()
+    ax.spines["bottom"].set_visible(False)
+    fig.suptitle("Pedidos por dia: região × dia", x=0.01, ha="left", fontsize=7, fontweight="bold")
+    salvar(fig, "fig_heatmap_regiao_dia.png")
 
 
 def media_movel_categoria(df):
@@ -118,6 +140,6 @@ def heatmap_categoria_regiao(df):
 
 if __name__ == "__main__":
     pedidos = pd.read_csv(CSV, parse_dates=["data_pedido"])
-    for figura in (evolucao_mensal, dia_semana, media_movel_categoria, vendas_canal,
-                   heatmap_categoria_regiao):
+    for figura in (evolucao_mensal, dia_semana, heatmap_regiao_dia, media_movel_categoria,
+                   vendas_canal, heatmap_categoria_regiao):
         figura(pedidos)
