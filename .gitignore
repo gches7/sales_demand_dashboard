@@ -1,0 +1,17 @@
+# Material do case e versões antigas: não publicar
+_privado/
+*.docx
+
+# Base não utilizada pelo projeto
+dados_pedidos_exemplo.csv
+
+# Python e Jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.synctex.gz

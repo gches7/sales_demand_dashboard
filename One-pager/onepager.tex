@@ -1,0 +1,126 @@
+\documentclass[9pt,a4paper]{extarticle}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[brazilian]{babel}
+\usepackage[top=1.0cm,bottom=0.9cm,left=1.3cm,right=1.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- Estilo ----------
+\definecolor{azul}{HTML}{1F4E9E}
+\definecolor{azulclaro}{HTML}{EEF3FB}
+\definecolor{laranja}{HTML}{EA580C}
+\definecolor{cinza}{HTML}{4B5563}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlist{nosep,leftmargin=1.1em,itemsep=1.5pt}
+\renewcommand{\arraystretch}{1.0}
+
+\newcommand{\secao}[1]{\vspace{4pt}{\color{azul}\large\bfseries #1}\\[-4pt]{\color{azul}\rule{\linewidth}{0.8pt}}\par\vspace{2pt}}
+
+\newcommand{\kpi}[2]{%
+  \begin{minipage}[t]{0.2375\linewidth}
+  \begin{tcolorbox}[colback=azulclaro,colframe=azul!35,boxrule=0.4pt,arc=2pt,
+      left=2pt,right=2pt,top=1.5pt,bottom=1.5pt,halign=center]
+    {\scriptsize\color{cinza}\strut#1}\\[-1pt]{\large\bfseries\color{azul}\strut#2}
+  \end{tcolorbox}
+  \end{minipage}}
+
+% Figura: #1 = largura (fração da linha), #2 = arquivo, #3 = legenda
+\newcommand{\figura}[3]{%
+  \begin{minipage}[t]{#1\linewidth}\centering
+    \includegraphics[width=\linewidth]{#2}\\[1pt]
+    {\scriptsize\color{cinza}#3\par}
+  \end{minipage}}
+
+\begin{document}
+
+% ---------- Cabeçalho + assinatura (canto superior direito) ----------
+\begin{minipage}[c]{0.78\linewidth}
+  {\Large\bfseries\color{azul} Desempenho Comercial e Planejamento de Demanda}\\[2pt]
+  {\small\color{cinza} One-pager executivo \textbullet\ Case técnico \textbullet\ Base de pedidos de jan/2025 a jun/2026 (18 meses)}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.20\linewidth}\raggedleft
+  {\bfseries\color{azul}Gabriel Ché}\\[2pt]
+  {\scriptsize\color{cinza}\href{https://gches7.github.io}{gches7.github.io}\\
+  \href{https://github.com/gches7}{github.com/gches7}\par}
+\end{minipage}
+
+\vspace{5pt}
+% ---------- Indicadores ----------
+\kpi{Faturamento}{R\$ 14,0 mi}\hfill
+\kpi{Pedidos}{85.075}\hfill
+\kpi{Ticket médio}{R\$ 165,11}\hfill
+\kpi{Itens vendidos}{340.463}
+
+% ---------- Insights ----------
+\secao{Insights de negócio}
+\begin{enumerate}[leftmargin=1.3em,label=\textbf{\color{azul}\arabic*.}]
+  \item \textbf{Sazonalidade marcada, puxada por Eletrônicos.} O faturamento mensal tem ciclo de baixa no início do ano,
+        com fundo em fevereiro (cerca de R\$ 0,54 mi em 2025 e R\$ 0,63 mi em 2026) e recuperação gradual a partir de março,
+        e pico em novembro e dezembro de 2025 (cerca de R\$ 1,04 mi). Eletrônicos concentram a maior parte das oscilações
+        (Figuras 1 e 3).
+  \item \textbf{Vendas concentradas no canal App.} O App responde por 55,1\% do faturamento (R\$ 7,7 mi), contra 29,9\% do Site
+        e 15,0\% do Marketplace, uma proporção de cerca de 3,7\,:\,2\,:\,1 (Figura 4). A dependência de um único canal
+        expõe o resultado a qualquer instabilidade nele.
+  \item \textbf{Pouca diversificação de categorias entre as regiões.} Eletrônicos geram 60,5\% do faturamento (R\$ 8,5 mi) e
+        dominam todas as regiões, enquanto Sudeste e Sul somam 61,2\% das vendas (Figura 5). As demais categorias
+        têm peso pequeno, sobretudo no Norte, Nordeste e Centro-Oeste.
+  \item \textbf{Queda no fim de semana, com mínimo no domingo.} O domingo fatura em média R\$ 17,3 mil, 42\% menos que a
+        quarta-feira (R\$ 29,9 mil), melhor dia da semana (Figura 2). A queda vem do número de pedidos (105 contra 179 por dia),
+        não do ticket médio, e se repete em todas as regiões, categorias e canais. É uma oportunidade para ajustar a escala
+        da frota ao longo da semana e testar ofertas de domingo.
+\end{enumerate}
+
+% ---------- Figuras (2 + 3) ----------
+\vspace{5pt}
+\figura{0.485}{fig_evolucao_mensal.png}{\textbf{Figura 1.} Queda em fevereiro e pico em nov/dez.}\hfill
+\figura{0.485}{fig_dia_semana.png}{\textbf{Figura 2.} Domingo fatura 42\% menos que quarta-feira.}
+
+\vspace{6pt}
+\figura{0.32}{fig_media_movel_categoria.png}{\textbf{Figura 3.} Oscilação concentrada em Eletrônicos.}\hfill
+\figura{0.32}{fig_vendas_canal.png}{\textbf{Figura 4.} App lidera com folga.}\hfill
+\figura{0.32}{fig_heatmap_categoria_regiao.png}{\textbf{Figura 5.} Eletrônicos lideram em todas as regiões.}
+
+\vspace{4pt}
+% ---------- Automações e recomendações ----------
+\vspace{4pt}
+\secao{Propostas de automação e recomendações}
+\begin{minipage}[t]{0.485\linewidth}
+  {\bfseries\color{laranja}Duas propostas de automação}
+  \begin{enumerate}[leftmargin=2.1em,label=\textbf{A\arabic*.}]
+    \item \textbf{Recomendação automática de anúncios e ofertas.} Sistema que combina os dados de pedidos com demais dados
+          operacionais para direcionar ofertas e anúncios por público, região, categoria e canal, reduzindo a dependência de
+          Eletrônicos e do App e suavizando os efeitos sazonais.
+    \item \textbf{Alertas sazonais de estoque e reposição.} Rotina que atualiza mensalmente a projeção de demanda e dispara
+          alertas para reforçar o estoque antes do pico de nov/dez e para ajustá-lo no início do ano. Depende de integrar os
+          dados de estoque, que a base atual não traz.
+  \end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}
+  {\bfseries\color{laranja}Recomendações e mitigação imediata}
+  \begin{itemize}
+    \item \textbf{Reduzir a volatilidade de Eletrônicos:} estimular marketing e propaganda direcionados a clientes de regiões e
+          categorias de menor variância, como Casa e Decoração e Alimentos.
+    \item \textbf{Estoque inteligente:} suprir a alta demanda de fim de ano sem comprometer as vendas do início do ano,
+          liberando a reposição de forma gradual conforme a projeção.
+    \item \textbf{Diversificar canais:} testar ações de aquisição no Site e no Marketplace e acompanhar mensalmente a
+          participação de cada canal.
+    \item \textbf{Primeiros passos:} piloto de campanha em Casa e Decoração e Alimentos nas regiões de menor participação e
+          monitoramento no dashboard.
+  \end{itemize}
+\end{minipage}
+
+\vfill
+{\scriptsize\color{cinza}\textbf{Observações.} Dados fictícios, fornecidos para um case técnico (85.075 pedidos; faturamento = soma de \texttt{valor\_total}; ticket médio = faturamento $\div$ pedidos).
+Valores arredondados. A base não contém estoque, custos nem dados de conversão, então as recomendações
+são hipóteses a validar com dados operacionais. Dashboard interativo: \href{https://dash-vendas-n8nsuahpvbzecdfdhgjndr.streamlit.app/}{\color{azul}\underline{dash-vendas-n8nsuahpvbzecdfdhgjndr.streamlit.app}}.}
+
+\end{document}
