@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Dashboard de Vendas e Planejamento de Demanda
 
 > Da base de pedidos à decisão: tratamento de dados, dashboard executivo interativo, projeção de demanda com backtest e síntese de uma página para a liderança.
@@ -143,5 +142,3 @@ O PDF é gerado a partir de `One-pager/onepager.tex`, em qualquer distribuição
 
 **Gabriel Ché** · [Portfólio](https://gches7.github.io) · [GitHub](https://github.com/gches7) · [LinkedIn](https://www.linkedin.com/in/gabriel-che)
 =======
-# sales_demand_dashboard
->>>>>>> d0996517f25d1646b5c993142060af7f6e2bd1bf
